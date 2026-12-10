@@ -74,6 +74,12 @@
   .cta--terra{background:var(--terra-deep);box-shadow:0 14px 30px rgba(201,106,65,.34);}
   .cta--terra:hover{box-shadow:0 20px 44px rgba(201,106,65,.42);}
   .cta--big{font-size:1.15rem;padding:1.3em 3em;}
+  /* 15分サブCTA：45分ボタンより一段控えめな枠線ボタン */
+  .cta--outline{background:transparent;color:var(--terra-deep);border:1.5px solid var(--terra-deep);box-shadow:none;font-weight:700;font-size:.95rem;padding:.9em 1.6em;}
+  .cta--outline::after{content:none;}
+  .cta--outline:hover{background:rgba(201,106,65,.07);box-shadow:none;}
+  .cta-15min{margin-top:14px;}
+  .cta-15min-note{margin-top:7px;font-size:.8rem;color:var(--slate);line-height:1.7;}
 
   /* header */
   header{position:fixed;top:0;left:0;right:0;z-index:50;
@@ -370,7 +376,8 @@
   .path-note{font-size:.8rem;color:var(--slate);line-height:1.7;}
   .path-divider{display:flex;align-items:center;}
   .path-divider span{font-size:.82rem;font-weight:700;color:var(--slate);}
-  .form-head{font-size:1.05rem;color:var(--slate-deep);margin:0 auto 14px;max-width:620px;font-weight:700;}
+  .form-head{font-size:1.05rem;color:var(--slate-deep);margin:0 auto 6px;max-width:620px;font-weight:700;}
+  .form-lead{font-size:.86rem;color:var(--slate);line-height:1.8;margin:0 auto 14px;max-width:620px;}
   @media(max-width:640px){.two-paths{flex-direction:column;gap:10px;} .path-divider{padding:2px 0;}}
   @media(max-width:560px){.book-form{padding:30px 22px;}}
   .sticky-cta{position:fixed;bottom:0;left:0;right:0;z-index:40;display:none;
@@ -421,6 +428,8 @@
           <p class="cta-sub-lead">準備は要りません。「何から手をつければいいか分からない」のままで大丈夫です。</p>
           <p class="cta-sub-line">オンライン45分／カレンダーから日時を選ぶだけ</p>
         </div>
+        <a href="#" class="cta cta--outline cta-15min" data-book15="hero_15min">まずは15分だけ話してみる</a>
+        <p class="cta-15min-note">オンライン15分／聞きたいことだけでOK</p>
         <div class="hero-who">
           <img src="images/profile.jpg" alt="代表 松田佑介" class="hero-who-face">
           <span>対応するのは代表の松田です</span>
@@ -741,6 +750,8 @@
           <span class="path-tag">そのまま予約したい方</span>
           <a href="#" class="cta cta--terra cta--big path-cta" data-book="final-booking" data-booking="1">カレンダーで日程を選ぶ</a>
           <span class="path-note">空き枠からその場で予約（オンライン45分）</span>
+          <a href="#" class="cta cta--outline path-cta" data-book15="final_15min">まずは15分だけ話してみる</a>
+          <span class="path-note">オンライン15分／聞きたいことだけでOK</span>
         </div>
         <div class="path-divider"><span>または</span></div>
         <div class="path">
@@ -750,6 +761,7 @@
       </div>
 
       <h3 class="form-head">問い合わせフォーム</h3>
+      <p class="form-lead">相談内容が固まっていなくても大丈夫です。質問だけでもどうぞ。</p>
       <!-- formrun接続済み：class="formrun" / action / method は変更しないこと -->
       <form class="book-form formrun" action="https://form.run/api/v1/r/ktjmmbw33r66464k94qvpzyw" method="post">
         <div class="field">
@@ -768,7 +780,7 @@
         </div>
         <div class="field">
           <label>相談内容<span class="req">必須</span></label>
-          <textarea name="相談内容" data-formrun-required placeholder="現状のお困りごとや、相談したいことをお書きください。"></textarea>
+          <textarea name="相談内容" data-formrun-required placeholder="例：右腕がいなくて全部自分で見ている／会議が決まらない　など、一言でも大丈夫です"></textarea>
           <div class="ferr" data-formrun-show-if-error="相談内容">相談内容をご入力ください</div>
           <p class="hint">いただいた内容をもとに、初回の無料相談で現状を整理します。</p>
         </div>
@@ -819,6 +831,22 @@
       if(a.hasAttribute('data-booking')){
         gtag('event','booking_calendar_open',{ button_position: pos, transport_type: 'beacon' });
       }
+    });
+  });
+  // ★ 15分枠の予約URL
+  const BOOKING_URL_15MIN = "https://calendar.app.google/h6csSUa9MoJjwg2o9";
+  // 15分サブCTA（hero_15min / final_15min）：別タブで15分枠を開き、cta_click と booking_calendar_open を各1回だけ beacon で送信。既存の[data-book]計測とは独立
+  document.querySelectorAll('[data-book15]').forEach(function(a){
+    var pos = a.getAttribute('data-book15'); // hero_15min / final_15min
+    if(BOOKING_URL_15MIN && BOOKING_URL_15MIN !== "#"){
+      a.href = BOOKING_URL_15MIN; a.target = "_blank"; a.rel = "noopener";
+    } else {
+      a.href = "#contact";
+    }
+    a.addEventListener('click', function(){
+      if(typeof gtag !== 'function') return;
+      gtag('event','cta_click',{ button_position: pos, transport_type: 'beacon' });
+      gtag('event','booking_calendar_open',{ button_position: pos, transport_type: 'beacon' });
     });
   });
   // form_start（初回入力で1回）＋ 送信ボタン押下フラグ（完了ページでの計測判定用・タイムスタンプ付き）
